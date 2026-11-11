@@ -1,6 +1,10 @@
 /**
  * main.c
- */
-void setup() {}
+*/
 
-void loop() {}
+#include "usart.h"
+#include <util/delay.h>
+
+int main(void){
+    
+}
