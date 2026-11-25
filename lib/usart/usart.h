@@ -16,14 +16,14 @@
  * 
  * @param baud Baudrate para comunicação serial.
  */
-void USART_init(uint32_t baud);
+void usart_init(uint32_t baud);
 
 /**
  * @brief Envia um byte por serial.
  * 
  * @param byte Byte a enviar.
  */
-void USART_sendByte(uint8_t byte);
+void usart_sendByte(uint8_t byte);
 
 /**
  * @brief Envia uma string null-terminated por serial.
@@ -40,11 +40,11 @@ void printNum(uint32_t num);
  * 
  * @return Byte recebido.
  */
-uint8_t USART_getByte(void);
+uint8_t usart_getByte(void);
 
 /**
  * @brief Limpa o buffer serial.
  */
-void USART_flush(void);
+void usart_flush(void);
 
 #endif /* USART_H_*/

@@ -4,7 +4,7 @@
 #include "usart.h"
 #include <avr/io.h>
 
-void USART_init(uint32_t baud){
+void usart_init(uint32_t baud){
     // Setando baudrate
     uint16_t ubrr = ((F_CPU / (16ul * baud)) - 1);    // Tab. 19.1.
     UBRR0H = (uint8_t) (ubrr >> 8);
@@ -17,7 +17,7 @@ void USART_init(uint32_t baud){
     UCSR0C = (1 << UCSZ00) | (1 << UCSZ01);
 }
 
-void USART_sendByte(uint8_t byte){
+void usart_sendByte(uint8_t byte){
     // Espera buffer de comunicação esvaziar
     while (!(UCSR0A & (1 << UDRE0)));
 
@@ -26,7 +26,7 @@ void USART_sendByte(uint8_t byte){
 }
 
 void printString(const char *str){
-    while(*str) USART_sendByte(*str++);
+    while(*str) usart_sendByte(*str++);
 }
 
 void printNum(uint32_t num){
@@ -35,7 +35,7 @@ void printNum(uint32_t num){
     printString(buf);
 }
 
-uint8_t USART_getByte(void){
+uint8_t usart_getByte(void){
     // Espera buffer de recepção ser preenchido
     while(!(UCSR0A & (1 << TXC0)));
 
@@ -43,7 +43,7 @@ uint8_t USART_getByte(void){
     return UDR0;
 }
 
-void USART_flush(void){
+void usart_flush(void){
     uint8_t dummy;
     while (UCSR0A & (1 << RXC0)) dummy = UDR0;
 }

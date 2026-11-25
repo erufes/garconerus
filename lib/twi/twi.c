@@ -22,7 +22,7 @@ typedef enum{
  * 
  * @return TW_START se sel = TWI_START_SEL e TW_REP_START se sel = TWI_REPSTART_SEL.
  */
-static inline uint8_t TWI_startcode(twi_start_t sel){
+static inline uint8_t twi_startcode(twi_start_t sel){
     return (sel == TWI_START_SEL) ? (TW_START) : (TW_REP_START);
 }
 
@@ -36,14 +36,14 @@ static inline uint8_t TWI_startcode(twi_start_t sel){
  * 
  * @return Status da transmissão.
  */
-static twi_status_t TWI_start(twi_start_t sel);
+static twi_status_t twi_start(twi_start_t sel);
 
 /**
  * @brief Gera a condição de STOP.
  * 
  * Não é necessário avaliar o status da transmissão após a geração de um STOP.
  */
-static void TWI_stop(void);
+static void twi_stop(void);
 
 /**
  * @brief Escreve um byte no barramento SDA.
@@ -52,7 +52,7 @@ static void TWI_stop(void);
  * 
  * @return Status da transmissão.
  */
-static twi_status_t TWI_write(uint8_t byte);
+static twi_status_t twi_write(uint8_t byte);
 
 /**
  * @brief Recebe um byte do barramento SDA.
@@ -62,11 +62,11 @@ static twi_status_t TWI_write(uint8_t byte);
  * 
  * @return Status da transmissão.
  */
-static twi_status_t TWI_read(uint8_t *byte, twi_ack_t ack);
+static twi_status_t twi_read(uint8_t *byte, twi_ack_t ack);
 
-void TWI_init(uint32_t f_scl){
+void twi_init(uint32_t f_scl){
     // Limpa barramento antes de inicializar
-    TWI_recover_bus();
+    twi_recover_bus();
 
     // Seta prescaler do clock pra 1
     TWSR &= ~((1 << TWPS1) | (1 << TWPS0));
@@ -91,7 +91,7 @@ void TWI_init(uint32_t f_scl){
     TWCR = (1 << TWEN);
 }
 
-void TWI_recoverBus(void){
+void twi_recoverBus(void){
     // Desabilita periférico
     TWCR = 0;
 
@@ -150,7 +150,7 @@ void TWI_recoverBus(void){
     TWCR = (1 << TWEN);
 }
 
-void TWI_disable(void){ 
+void twi_disable(void){ 
     // Desabilita periférico
     TWCR = 0; 
     // Garante que SDA e SCL estão configurados como inputs
@@ -159,121 +159,121 @@ void TWI_disable(void){
     PORTC &= ~((1 << PORTC4) | (1 << PORTC5)); 
 }
 
-twi_status_t TWI_writeReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t val){
-    twi_status_t status = TWI_start(TWI_START_SEL);
+twi_status_t twi_writeReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t val){
+    twi_status_t status = twi_start(TWI_START_SEL);
     if(status != TWI_OK) return status;
 
     // Transmite endereço do dispositivo
-    status = TWI_write((dev_addr << 1) & 0b11111110); // Último bit = neg write
+    status = twi_write((dev_addr << 1) & 0b11111110); // Último bit = neg write
     if(status != TWI_OK){
-        TWI_stop();
+        twi_stop();
         return status;
     }
 
     // Transmite endereço do registrador
-    status = TWI_write(reg_addr);
+    status = twi_write(reg_addr);
     if(status != TWI_OK){
-        TWI_STOP();
+        twi_stop();
         return status;
     }
 
     // Transmite dado
-    status = TWI_write(val);
-    TWI_stop();
+    status = twi_write(val);
+    twi_stop();
     return status;
 }
 
-twi_status_t TWI_readReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t *val){
+twi_status_t twi_readReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t *val){
     if(!val) return TWI_ERR_UNKNOWN;
 
-    twi_status_t status = TWI_start(TWI_START_SEL);
+    twi_status_t status = twi_start(TWI_START_SEL);
     if(status != TWI_OK) return status;
 
     // Transmite endereço do dispositivo
-    status = TWI_write((dev_addr << 1) & 0b11111110); // Último bit = neg write
+    status = twi_write((dev_addr << 1) & 0b11111110); // Último bit = neg write
     if(status != TWI_OK){
-        TWI_stop();
+        twi_stop();
         return status;
     }
 
     // Transmite endereço do registrador
-    status = TWI_write(reg_addr);
+    status = twi_write(reg_addr);
     if(status != TWI_OK){
-        TWI_STOP();
+        twi_STOP();
         return status;
     }
 
     // Enviamos um START repetido para iniciar uma nova transmissão no sentido inverso
-    status = TWI_start(TWI_REPSTART_SEL);
+    status = twi_start(TWI_REPSTART_SEL);
     if(status != TWI_OK){
-        TWI_stop();
+        twi_stop();
         return status;
     }
 
     // Transmite endereço do dispositivo
-    status = TWI_write((dev_addr << 1) & 1); // Último bit = read
+    status = twi_write((dev_addr << 1) & 1); // Último bit = read
     if(status != TWI_OK){
-        TWI_stop();
+        twi_stop();
         return status;
     }
 
     // Lemos o byte
-    status = TWI_read(val, TWI_NACK); // NACK indica o fim da transmissão
-    TWI_stop();
+    status = twi_read(val, TWI_NACK); // NACK indica o fim da transmissão
+    twi_stop();
     return status;
 }
 
-twi_status_t TWI_readBurst(uint8_t reg_addr, uint8_t dev_addr, uint8_t *buf, uint8_t len){
+twi_status_t twi_readBurst(uint8_t reg_addr, uint8_t dev_addr, uint8_t *buf, uint8_t len){
     if(!buf || !len) return TWI_ERR_UNKNOWN;
 
-    twi_status_t status = TWI_start(TWI_START_SEL);
+    twi_status_t status = twi_start(TWI_START_SEL);
     if(status != TWI_OK){
         return status;
     }
 
     // Transmite endereço do dispositivo
-    status = TWI_write((dev_addr << 1) & 0b11111110); // Último bit = neg write
+    status = twi_write((dev_addr << 1) & 0b11111110); // Último bit = neg write
     if(status != TWI_OK){
-        TWI_stop();
+        twi_stop();
         return status;
     }
 
     // Transmite endereço do registrador
-    status = TWI_write(reg_addr);
+    status = twi_write(reg_addr);
     if(status != TWI_OK){
-        TWI_STOP();
+        twi_STOP();
         return status;
     }
 
     // Enviamos um START repetido para iniciar uma nova transmissão no sentido inverso
-    status = TWI_start(TWI_REPSTART_SEL);
+    status = twi_start(TWI_REPSTART_SEL);
     if(status != TWI_OK){
-        TWI_stop();
+        twi_stop();
         return status;
     }
 
     // Transmite endereço do dispositivo
-    status = TWI_write((dev_addr << 1) & 1); // Último bit = read
+    status = twi_write((dev_addr << 1) & 1); // Último bit = read
     if(status != TWI_OK){
-        TWI_stop();
+        twi_stop();
         return status;
     }
 
     for(uint8_t i = 0; i < len; i++){
         twi_ack_t ack = (i == (len - 1)) ? TWI_NACK : TWI_ACK;
 
-        status = TWI_read(&buf[i], ack);
+        status = twi_read(&buf[i], ack);
         if(status != TWI_OK){
-            TWI_stop();
+            twi_stop();
             return status;
         }
     }
 
-    TWI_stop();
+    twi_stop();
     return status;
 }
 
-twi_status_t TWI_start(twi_start_t sel){
+twi_status_t twi_start(twi_start_t sel){
     // Gera condição START (TWSTA), limpa TWINT (escrevendo 1; ver datasheet), mantém periférico habilitado
     TWCR = (1 << TWINT) | (1 << TWSTA) | (1 << TWEN);
 
@@ -289,7 +289,7 @@ twi_status_t TWI_start(twi_start_t sel){
     uint8_t status = TWSR & 0b11111000;
 
     // Valores de erro são macros em <avr/twi.h>. 
-    if (status == TWI_startcode(sel)) {
+    if (status == twi_startcode(sel)) {
         return TWI_OK;
     } 
     else if (status == TW_MR_ARB_LOST) {
@@ -305,7 +305,7 @@ twi_status_t TWI_start(twi_start_t sel){
     }
 }
 
-void TWI_stop(void){
+void twi_stop(void){
     // Gera condição de STOP (TWSTO), limpa TWINT (escrevendo 1; ver datasheet), mantém periférico habilitado
     TWCR = (1 << TWINT) | (1 << TWSTO) | (1 << TWEN);
 
@@ -313,7 +313,7 @@ void TWI_stop(void){
     _delay_us(5);
 }
 
-twi_status_t TWI_write(uint8_t byte){
+twi_status_t twi_write(uint8_t byte){
     // Carrega byte no registrador de dados
     TWDR = byte;
 
@@ -356,7 +356,7 @@ twi_status_t TWI_write(uint8_t byte){
     }
 }
 
-twi_status_t TWI_read(uint8_t *byte, twi_ack_t ack){
+twi_status_t twi_read(uint8_t *byte, twi_ack_t ack){
     if(!byte) return TWI_ERR_UNKNOWN;
     
     // Configura registrador de controle para receber byte

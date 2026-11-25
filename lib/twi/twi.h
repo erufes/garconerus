@@ -31,17 +31,17 @@ typedef enum {
  * 
  * @param f_scl Frequência do clock serial desejada.
  */
-void TWI_init(uint32_t f_scl);
+void twi_init(uint32_t f_scl);
 
 /**
  * @brief Rotina de recuperação do barramento serial. Temporariamente desabilita o periférico TWI.
  */
-void TWI_recoverBus(void);
+void twi_recoverBus(void);
 
 /**
- * @brief Desabilita o periférico TWI e libera os pinos de SDA e SCL.
+ * @brief Desabilita o periférico twi e libera os pinos de SDA e SCL.
  */
-void TWI_disable(void);
+void twi_disable(void);
 
 /**
  * @brief Escreve um valor em um registrador de um dispositivo.
@@ -54,7 +54,7 @@ void TWI_disable(void);
  * 
  * @return Status da transmissão.
  */
-twi_status_t TWI_writeReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t val);
+twi_status_t twi_writeReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t val);
 
 /**
  * @brief Lê o valor de um registrador de um dispositivo.
@@ -67,7 +67,7 @@ twi_status_t TWI_writeReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t val);
  * 
  * @return Status da transmissão.
  */
-twi_status_t TWI_readReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t *val);
+twi_status_t twi_readReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t *val);
 
 /**
  * @brief Lê vários valores em sequência de um registrador de um dispositivo.
@@ -79,7 +79,7 @@ twi_status_t TWI_readReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t *val);
  * 
  * @return Status da transmissão.
  */
-twi_status_t TWI_readBurst(uint8_t reg_addr, uint8_t dev_addr, uint8_t *buf, uint8_t len);
+twi_status_t twi_readBurst(uint8_t reg_addr, uint8_t dev_addr, uint8_t *buf, uint8_t len);
 
 
 #endif /* TWI_H_*/
