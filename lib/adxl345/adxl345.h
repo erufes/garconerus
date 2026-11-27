@@ -68,9 +68,9 @@ adxl345_status_t adxl345_init(adxl345_range_t range, adxl345_rate_t rate);
  * 
  * Se o registrador DEVID não conter o valor padrão ADXL345_DEVID_EXPECTED, retornamos falha.
  * 
- * @return ADXL345_OK se foi encontrado, ADXL345_ERR_DEV_NOT_FOUND caso contrário.
+ * @return true se foi encontrado, false caso contrário.
  */
-adxl345_status_t adxl345_ping(void);
+bool adxl345_ping(void);
 
 /**
  * @brief Lê valores dos registradores de saída do acelerômetro.

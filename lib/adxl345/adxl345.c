@@ -3,6 +3,7 @@
  */
 #include "adxl345.h"
 #include "twi.h"
+#include <stdbool.h>
 
 #define ADXL345_I2C_ADDR             0x53
 
@@ -33,10 +34,9 @@ static adxl345_status_t adxl345_mapTwiStatus(twi_status_t twi_status){
 
 adxl345_status_t adxl345_init(adxl345_range_t range, adxl345_rate_t rate){
     twi_status_t twi_status;
-    adxl345_status_t adxl_status = adxl345_ping();
 
     // Verifica presença do ADXL no barramento
-    if(adxl_status != ADXL345_OK) return adxl_status;
+    if(!adxl345_ping()) return ADXL345_ERR_DEV_NOT_FOUND;
 
     // Põe ADXL em modo Standby para configurar registradores
     twi_status = twi_writeReg(ADXL345_REG_POWER_CTL, ADXL345_I2C_ADDR, 0);
@@ -60,12 +60,12 @@ adxl345_status_t adxl345_init(adxl345_range_t range, adxl345_rate_t rate){
     return ADXL345_OK;
 }
 
-adxl345_status_t adxl345_ping(void){
+bool adxl345_ping(void){
     uint8_t devid = 0;
 
     twi_status_t status = twi_readReg(ADXL345_REG_DEVID, ADXL345_I2C_ADDR, &devid);
-    if(status != TWI_OK) return adxl345_mapTwiStatus(status);
-    if(devid != ADXL345_DEVID_EXPECTED) return ADXL345_ERR_DEV_NOT_FOUND;
+    if(status != TWI_OK || devid != ADXL345_DEVID_EXPECTED) return false;
+    return true;
 }
 
 adxl345_status_t adxl345_readRaw(adxl345_packet_t *packet){
