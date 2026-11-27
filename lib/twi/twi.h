@@ -13,6 +13,8 @@
 #define TWI_TIMEOUT_TICKS 10000UL
 #endif
 
+#define TWI_DEFAULT_SCL 100000UL
+
 /**
  * @brief Tipo de status retornado ao tentar uma comunicação por TWI.
  */

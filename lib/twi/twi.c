@@ -72,7 +72,7 @@ void twi_init(uint32_t f_scl){
     TWSR &= ~((1 << TWPS1) | (1 << TWPS0));
 
     // Verifica frequência aceitável
-    if(f_scl > 0 && F_CPU > f_scl * 16UL){
+    if(f_scl != TWI_DEFAULT_SCL && f_scl > 0 && F_CPU > f_scl * 16UL){
         // SCL_freq = F_CPU / (16 + 2 * TWBR * Prescaler)
         uint32_t twbr_val = ((F_CPU / f_scl) - 16UL) / 2UL;
 
