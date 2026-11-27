@@ -83,5 +83,14 @@ twi_status_t twi_readReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t *val);
  */
 twi_status_t twi_readBurst(uint8_t reg_addr, uint8_t dev_addr, uint8_t *buf, uint8_t len);
 
+/**
+ * @brief Verifica a existência de um dispositivo no barramento.
+ * 
+ * @param dev_addr Endereço do dispositivo sendo buscado.
+ * 
+ * @return TWI_OK se houve resposta ACK, TWI_ERR_ADDR_NACK caso contrário.
+ */
+twi_status_t twi_probe(uint8_t dev_addr);
+
 
 #endif /* TWI_H_*/

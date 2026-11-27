@@ -64,7 +64,15 @@ bool adxl345_ping(void){
     uint8_t devid = 0;
 
     twi_status_t status = twi_readReg(ADXL345_REG_DEVID, ADXL345_I2C_ADDR, &devid);
+    #include "usart.h"
+    if(status != TWI_OK){
+        printString("status n ok: "); printNum(status); printString("\n");
+    }
+    if(devid != ADXL345_DEVID_EXPECTED){
+        printString("devid n ok: "); printNum(devid); printString("\n");
+    }
     if(status != TWI_OK || devid != ADXL345_DEVID_EXPECTED) return false;
+
     return true;
 }
 

@@ -2,6 +2,7 @@
  * twi.c
  */
 #include <avr/io.h>
+#include <util/delay.h>
 #include <util/twi.h>
 #include "twi.h"
 
@@ -66,7 +67,7 @@ static twi_status_t twi_read(uint8_t *byte, twi_ack_t ack);
 
 void twi_init(uint32_t f_scl){
     // Limpa barramento antes de inicializar
-    twi_recover_bus();
+    twi_recoverBus();
 
     // Seta prescaler do clock pra 1
     TWSR &= ~((1 << TWPS1) | (1 << TWPS0));
@@ -199,7 +200,7 @@ twi_status_t twi_readReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t *val){
     // Transmite endereço do registrador
     status = twi_write(reg_addr);
     if(status != TWI_OK){
-        twi_STOP();
+        twi_stop();
         return status;
     }
 
@@ -211,7 +212,7 @@ twi_status_t twi_readReg(uint8_t reg_addr, uint8_t dev_addr, uint8_t *val){
     }
 
     // Transmite endereço do dispositivo
-    status = twi_write((dev_addr << 1) & 1); // Último bit = read
+    status = twi_write((dev_addr << 1) | 1); // Último bit = read
     if(status != TWI_OK){
         twi_stop();
         return status;
@@ -241,7 +242,7 @@ twi_status_t twi_readBurst(uint8_t reg_addr, uint8_t dev_addr, uint8_t *buf, uin
     // Transmite endereço do registrador
     status = twi_write(reg_addr);
     if(status != TWI_OK){
-        twi_STOP();
+        twi_stop();
         return status;
     }
 
@@ -253,7 +254,7 @@ twi_status_t twi_readBurst(uint8_t reg_addr, uint8_t dev_addr, uint8_t *buf, uin
     }
 
     // Transmite endereço do dispositivo
-    status = twi_write((dev_addr << 1) & 1); // Último bit = read
+    status = twi_write((dev_addr << 1) | 1); // Último bit = read
     if(status != TWI_OK){
         twi_stop();
         return status;
@@ -270,6 +271,17 @@ twi_status_t twi_readBurst(uint8_t reg_addr, uint8_t dev_addr, uint8_t *buf, uin
     }
 
     twi_stop();
+    return status;
+}
+
+twi_status_t twi_probe(uint8_t dev_addr){
+    twi_status_t status = twi_start(TWI_START_SEL); 
+    if (status != TWI_OK) return status;
+
+    // Transmite SLA+W
+    status = twi_write((dev_addr << 1) & 0b11111110); // Último bit = neg write
+
+    twi_stop(); 
     return status;
 }
 
