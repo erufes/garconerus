@@ -21,6 +21,13 @@
 #define ADXL345_DATA_FORMAT_FULL_RES (1 << 3)
 #define ADXL345_DATA_FORMAT_JUSTIFY  (0 << 2) // 0 = Alinhado à direita com extensão de sinal.
 
+/**
+ * @brief Função auxiliar para traduzir códigos do driver TWI para o driver ADXL345.
+ * 
+ * @param twi_status Código de status TWI.
+ * 
+ * @return Código de status ADXL345.
+ */
 static adxl345_status_t adxl345_mapTwiStatus(twi_status_t twi_status){
     switch(twi_status){
         case TWI_OK:
