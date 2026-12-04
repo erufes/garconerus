@@ -66,14 +66,14 @@ l3g4200d_status_t l3g4200d_init(l3g4200d_scale_t scale, l3g4200d_rate_t rate){
 
     // Config do registrador CTRL1; Seta ODR, modo de potência normal, habilita todos os 3 eixos
     uint8_t ctrl1_val = ((uint8_t)rate & 0b11000000) | L3G4200D_CTRL1_PD | L3G4200D_CTRL1_AXES_ENABLE;
-    twi_status = twi_write_reg(L3G4200D_I2C_ADDR, L3G4200D_REG_CTRL_REG1, ctrl1_val);
+    twi_status = twi_writeReg(L3G4200D_REG_CTRL_REG1, L3G4200D_I2C_ADDR, ctrl1_val);
     if (twi_status != TWI_OK) {
         return l3gd4200d_mapTwiStatus(twi_status);
     }
 
     // Config do registrador CTRL4; habilita Block Data Update e escala de medição
     uint8_t ctrl4_val = L3G4200D_CTRL4_BDU | L3G4200D_CTRL4_BLE | ((uint8_t)scale & 0x30);
-    twi_status = twi_write_reg(L3G4200D_I2C_ADDR, L3G4200D_REG_CTRL_REG4, ctrl4_val);
+    twi_status = twi_writeReg(L3G4200D_REG_CTRL_REG4, L3G4200D_I2C_ADDR, ctrl4_val);
     if (twi_status != TWI_OK) {
         return l3gd4200d_mapTwiStatus(twi_status);
     }
@@ -85,7 +85,7 @@ bool l3g4200d_ping(void){
     uint8_t who_am_i_val = 0;
 
     // Lê registrador de identificação WHO_AM_I
-    twi_status_t status = twi_read_reg(L3G4200D_I2C_ADDR, L3G4200D_REG_WHO_AM_I, &who_am_i_val);
+    twi_status_t status = twi_readReg(L3G4200D_REG_WHO_AM_I, L3G4200D_I2C_ADDR, &who_am_i_val);
     if (status != TWI_OK) {
         return false;
     }
@@ -103,9 +103,9 @@ l3g4200d_status_t l3g4200d_read_raw(l3g4200d_packet_t *packet){
 
     // Leitura de 6 bytes sequenciais, iniciando de OUT_X_L e incrementando 1 em 1
     uint8_t start_reg = L3G4200D_REG_OUT_X_L | L3G4200D_AUTO_INCREMENT;
-    twi_status_t twi_status = twi_read_burst(L3G4200D_I2C_ADDR, start_reg, buffer, 6);
+    twi_status_t twi_status = twi_readBurst(start_reg, L3G4200D_I2C_ADDR, buffer, 6);
     if (twi_status != TWI_OK) {
-        return map_twi_status(twi_status);
+        return l3gd4200d_mapTwiStatus(twi_status);
     }
 
     // Reconstrução dos valores dos eixos a partir das leituras (little endian!)

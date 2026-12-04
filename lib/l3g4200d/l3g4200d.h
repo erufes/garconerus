@@ -33,7 +33,7 @@ typedef enum {
  * @brief Configuração de ODR (Output Data Rate).
  */
 typedef enum {
-    L3G4200D_RATE_100HZ = 0x00,    // 100 Hz Output Data Rate (Recommended for 10ms loop)
+    L3G4200D_RATE_100HZ = 0x00,    // 100 Hz Output Data Rate
     L3G4200D_RATE_200HZ = 0x40,    // 200 Hz Output Data Rate
     L3G4200D_RATE_400HZ = 0x80,    // 400 Hz Output Data Rate
     L3G4200D_RATE_800HZ = 0xC0     // 800 Hz Output Data Rate
