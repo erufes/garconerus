@@ -2,6 +2,7 @@
  * gy80.c
  */
 #include "gy80.h"
+#include <util/delay.h>
 
 static struct{
     int16_t x;
@@ -51,7 +52,7 @@ gy80_status_t gy80_calibrateGyro(uint16_t sampleCount){
 
     // Coleta sampleCount leituras estacionárias
     for (uint16_t i = 0; i < sampleCount; i++) {
-        status = l3g4200d_read_raw(&rawGyro);
+        status = l3g4200d_readRaw(&rawGyro);
         if (status != L3G4200D_OK) {
             return GY80_ERR_GYRO_FAIL;
         }
@@ -84,13 +85,13 @@ gy80_status_t gy80_read(gy80_packet_t *packet){
         return GY80_ERR_INVALID_PARAM;
     }
 
-    adxl345_status_t a_status = adxl345_read_raw(&packet->accel);
+    adxl345_status_t a_status = adxl345_readRaw(&packet->accel);
     if (a_status != ADXL345_OK) {
         return GY80_ERR_ACCEL_FAIL;
     }
 
     l3g4200d_packet_t rawGyro;
-    l3g4200d_status_t g_status = l3g4200d_read_raw(&rawGyro);
+    l3g4200d_status_t g_status = l3g4200d_readRaw(&rawGyro);
     if (g_status != L3G4200D_OK) {
         return GY80_ERR_GYRO_FAIL;
     }

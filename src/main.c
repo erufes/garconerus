@@ -1,63 +1,85 @@
-/**
- * main.c
-*/
-
-#include "usart.h"
-#include "twi.h"
-#include "adxl345.h"
-#include "l3g4200d.h"
+#include <avr/io.h>
+#include <avr/interrupt.h>
 #include <util/delay.h>
 #include <stdio.h>
 
-int main(void){
+#include "usart.h"
+#include "twi.h"
+#include "gy80.h"
+#include "filter.h"
+#include "tt_tasks.h"
+#include "timer1.h"
+
+/* --- Tasks --- */
+
+/**
+ * @brief Task de leitura da IMU e atualização do ângulo
+ * 
+ * 100Hz
+ */
+static void state_estimation_task(void) {
+    gy80_packet_t packet;
+
+    if (gy80_read(&packet) == GY80_OK) {
+        filter_update(&packet);
+    }
+}
+
+/**
+ * @brief Task de impressão do ângulo no monitor serial
+ * 
+ * 10Hz
+ */
+static void telemetry_task(void) {
+    bool isneg = false;
+    float angle = filter_getAngle();
+
+    if(angle < 0){
+        isneg = true;
+        angle = -angle;
+    }
+    printString("Pitch: ");
+    if(isneg) printString("-");
+    printNum((int)angle);
+    printString(".");
+    printNum((angle - (int)angle) * 100);
+    printString(" deg\n");
+}
+
+/* --- Main --- */
+
+int main(void) {
     usart_init(9600);
-    printString("ola\n");
-    twi_init(TWI_DEFAULT_SCL);
+    twi_init(100000UL);
 
-    // for(int i = 0; i < 0x7F; i++){
-    //     twi_status_t status = twi_probe(i);
-    //     if(status == TWI_OK){
-    //         printString("achei "); 
-    //         printNum(i); 
-    //         printString("\n");
-    //     }
-    // }
-    if(!adxl345_ping()){
-        printString("ADXL345 n encontrado.\n");
-        for(;;);
-    }
-    printString("ADXL345 encontrado.\n");
-    if(!l3g4200d_ping()){
-        printString("L3G4200D n encontrado.\n");
+    printString("\r\n--- Inicializando ---\r\n");
+
+    if (gy80_init(ADXL345_RANGE_2G, L3G4200D_SCALE_250DPS) != GY80_OK) {
+        printString("ERRO NA INICIALIZACAO\r\n");
         for(;;);
     }
 
-    adxl345_status_t adxl_status = adxl345_init(ADXL345_RANGE_2G, ADXL345_RATE_100HZ);
-    if(adxl_status != ADXL345_OK){
-        printString("Falha na inicialização do ADXL345.\n");
+    printString("Calibrando giroscopio (mantenha parado)...\r\n");
+    if (gy80_calibrateGyro(128) != GY80_OK) {
+        printString("ERRO NA CALIBRACAO\r\n");
         for(;;);
     }
-    printString("ADXL345 inicializado.\n");
+    printString("Calibracao completa.\r\n");
 
-    l3g4200d_status_t l3g_status = l3g4200d_init(L3G4200D_SCALE_250DPS, L3G4200D_RATE_100HZ);
-    if(l3g_status != L3G4200D_OK){
-        printString("Falha na inicialização do L3G4200D.\n");
-        for(;;);
-    }
-    printString("L3G4200D inicializado.\n");
+    Task_Init();
 
-    for(;;){
-        adxl345_packet_t accel;
-        l3g4200d_packet_t gyro;
-        if((adxl345_readRaw(&accel) == ADXL345_OK) && (l3g4200d_read_raw(&gyro) == L3G4200D_OK)){
-            char debugString[100];
-            snprintf(debugString, 100, "ax: %5d | ay: %5d | az: %5d | --- | gx: %5d | gy: %5d | gz: %5d \r\n",
-                            accel.x, accel.y, accel.z, gyro.x, gyro.y, gyro.z);
-            printString(debugString);
-        }
-        else{
-            printString("Falha na leitura.\n");
-        }
-        _delay_ms(100);
+    Task_Add(state_estimation_task, 10, 0);  // 10 ms = 100 Hz
+    Task_Add(telemetry_task, 100, 5);         // 100 ms = 10 Hz (offset de 5ms para aguardar leitura)
+
+    // Inicializa tick global e habilita interrupts
+    timer1_initSystemTick();
+    sei();
+
+    printString("Escalonador rodando.\r\n");
+
+    for(;;) {
+        Task_Dispatch();
     }
+
+    return 0;
 }

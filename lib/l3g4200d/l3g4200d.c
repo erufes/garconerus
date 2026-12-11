@@ -94,7 +94,7 @@ bool l3g4200d_ping(void){
     return (who_am_i_val == L3G4200D_WHO_AM_I_EXPECTED);
 }
 
-l3g4200d_status_t l3g4200d_read_raw(l3g4200d_packet_t *packet){
+l3g4200d_status_t l3g4200d_readRaw(l3g4200d_packet_t *packet){
     if (!packet) {
         return L3G4200D_ERR_INVALID_PARAM;
     }

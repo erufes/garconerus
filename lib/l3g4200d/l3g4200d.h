@@ -67,7 +67,7 @@ typedef struct {
  * 
  * @return Velocidade angular aferida pelo giroscópio.
  */
-static inline float l3g4200d_raw_to_dps(int16_t raw_count, float sensitivity) {
+static inline float l3g4200d_rawToDps(int16_t raw_count, float sensitivity) {
     return (float)raw_count * sensitivity;
 }
 
@@ -100,7 +100,7 @@ bool l3g4200d_ping(void);
  * 
  * @return Status da leitura.
  */
-l3g4200d_status_t l3g4200d_read_raw(l3g4200d_packet_t *packet);
+l3g4200d_status_t l3g4200d_readRaw(l3g4200d_packet_t *packet);
 
 
 #endif /* L3G4200D_H_ */
