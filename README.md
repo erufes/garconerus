@@ -20,7 +20,7 @@ Sistema embarcado distribuído para controle e monitoramento em tempo real de um
 
 ## 📂 Estrutura do Repositório
 
-```text
+
 ├── firmware_atmega/      # Código-fonte bare metal do controlador PID (ATmega328P)
 ├── firmware_esp32/       # Projeto PlatformIO do gateway IoT (ESP32 + MQTT + ArduinoJson)
 │   └── src/
@@ -134,8 +134,5 @@ node-red
 ## 👥 Autores
 
 * **Felipe Bruno** — Arquitetura IoT, Firmware ESP32 (MQTT/UART), Rede Portátil e Dashboard Node-RED
-* **[Nome do seu amigo]** — Controle PID, Drivers de Sensores/Atuadores e Firmware *Bare Metal* (ATmega328P)
-
-```
-
-```
+* **Enrico Polez** — Controle PID, Drivers de Sensores/Atuadores e Firmware *Bare Metal* (ATmega328P)
+* **Vitor Tomé**  — Controle PID, Drivers de Sensores/Atuadores e Firmware *Bare Metal* (ATmega328P)
