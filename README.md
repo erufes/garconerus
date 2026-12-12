@@ -20,7 +20,7 @@ Sistema embarcado distribuído para controle e monitoramento em tempo real de um
 
 ## 📂 Estrutura do Repositório
 
-
+```text
 ├── firmware_atmega/      # Código-fonte bare metal do controlador PID (ATmega328P)
 ├── firmware_esp32/       # Projeto PlatformIO do gateway IoT (ESP32 + MQTT + ArduinoJson)
 │   └── src/
