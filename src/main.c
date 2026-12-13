@@ -2,6 +2,8 @@
 #include <avr/interrupt.h>
 #include <util/delay.h>
 #include <util/atomic.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "usart.h"
 #include "twi.h"
@@ -34,11 +36,11 @@ static void control_task(void) {
 }
 
 /**
- * @brief Task de impressão do ângulo no monitor serial
+ * @brief Task de envio de dados para o ESP32
  * 
  * 10Hz
  */
-static void telemetry_task(void) {
+static void writer_task(void) {
     float localPitch, localErr, 
             localP, localI, localD,
             localKp, localKi, localKd;
@@ -50,14 +52,52 @@ static void telemetry_task(void) {
         localD = D;
         pid_getParams(&localKp, &localKi, &localKd);
     }
-    printFloat(localPitch); printString(",0,");
-    printFloat(localErr); printString(",");
-    printFloat(localP); printString(",");
-    printFloat(localI); printString(",");
-    printFloat(localD); printString(",");
-    printFloat(localKp); printString(",");
-    printFloat(localKi); printString(",");
-    printFloat(localKd); printString("\n");
+    usart_printFloat(localPitch); usart_printString(",0,");
+    usart_printFloat(localErr); usart_printString(",");
+    usart_printFloat(localP); usart_printString(",");
+    usart_printFloat(localI); usart_printString(",");
+    usart_printFloat(localD); usart_printString(",");
+    usart_printFloat(localKp); usart_printString(",");
+    usart_printFloat(localKi); usart_printString(",");
+    usart_printFloat(localKd); usart_printString("\n");
+}
+
+/**
+ * @brief Task para a leitura de dados do ESP32
+ * 
+ * 50Hz
+ */
+void reader_task(void) {
+    char msg[32];
+
+    // Verifica se uma linha completa foi recebida
+    if (!usart_getLine(msg, 32)) {
+        return;
+    }
+
+    // Verifica prefixo "SET:"
+    if (strncmp(msg, "SET:", 4) == 0) {
+        char *payload = msg + 4; // Advance past "SET:"
+        char *saveptr;
+
+        // Extrai Kp
+        char *token = strtok_r(payload, ",", &saveptr);
+        if (!token) return;
+        float new_kp = (float)atof(token);
+
+        // Extrai Ki
+        token = strtok_r(NULL, ",", &saveptr);
+        if (!token) return;
+        float new_ki = (float)atof(token);
+
+        // Extrai Kd
+        token = strtok_r(NULL, ",", &saveptr);
+        if (!token) return;
+        float new_kd = (float)atof(token);
+
+        // Aplica novos ganhos
+        pid_setParams(new_kp, new_ki, new_kd);
+    }
 }
 
 /* --- Main --- */
@@ -66,24 +106,24 @@ int main(void) {
     usart_init(115200);
     twi_init(100000UL);
 
-    printString("\r\n--- Inicializando ---\r\n");
+    usart_printString("\r\n--- Inicializando ---\r\n");
 
     if (gy80_init(ADXL345_RANGE_2G, L3G4200D_SCALE_250DPS) != GY80_OK) {
-        printString("ERRO NA INICIALIZACAO\r\n");
+        usart_printString("ERRO NA INICIALIZACAO\r\n");
         for(;;);
     }
 
-    printString("Calibrando giroscopio (mantenha parado)...\r\n");
+    usart_printString("Calibrando giroscopio (mantenha parado)...\r\n");
     if (gy80_calibrateGyro(128) != GY80_OK) {
-        printString("ERRO NA CALIBRACAO\r\n");
+        usart_printString("ERRO NA CALIBRACAO\r\n");
         for(;;);
     }
-    printString("Calibracao completa.\r\n");
+    usart_printString("Calibracao completa.\r\n");
 
-    printString("Inicializando motores...\r\n");
+    usart_printString("Inicializando motores...\r\n");
     motor_init();
 
-    printString("Inicializando PID...\r\n");
+    usart_printString("Inicializando PID...\r\n");
     pid_config_t pid_config = {
         .kp = 10.0f,
         .ki = 0.5f,
@@ -97,14 +137,15 @@ int main(void) {
 
     Task_Init();
 
+    Task_Add(reader_task, 20, 0);           // 20 ms = 50 Hz
     Task_Add(control_task, 10, 0);          // 10 ms = 100 Hz
-    Task_Add(telemetry_task, 100, 5);       // 100 ms = 10 Hz (offset de 5ms para aguardar leitura)
+    Task_Add(writer_task, 100, 5);       // 100 ms = 10 Hz (offset de 5ms para aguardar leitura)
 
     // Inicializa tick global e habilita interrupts
     timer1_initSystemTick();
     sei();
 
-    printString("Escalonador rodando.\r\n");
+    usart_printString("Escalonador rodando.\r\n");
 
     for(;;) {
         Task_Dispatch();
