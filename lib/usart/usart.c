@@ -29,13 +29,24 @@ void printString(const char *str){
     while(*str) usart_sendByte(*str++);
 }
 
-void printNum(uint32_t num){
+void printInt(int num){
+    if(num < 0){
+        printString("-");
+        num = -num;
+    }
     char buf[12];
     ultoa(num, buf, 10);
     printString(buf);
 }
 
-uint8_t usart_getByte(void){
+void printFloat(float num){
+    printInt((int)num);
+    printString(".");
+    printInt((num - (int)num) * 100);
+}
+
+uint8_t usart_getByte(void)
+{
     // Espera buffer de recepção ser preenchido
     while(!(UCSR0A & (1 << TXC0)));
 

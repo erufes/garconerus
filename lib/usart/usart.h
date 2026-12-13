@@ -27,13 +27,26 @@ void usart_sendByte(uint8_t byte);
 
 /**
  * @brief Envia uma string null-terminated por serial.
+ * 
+ * @param str String enviada.
  */
 void printString(const char* str);
 
 /**
- * @brief Envia um número unsigned long por serial.
+ * @brief Envia um número inteiro com sinal em ascii por serial.
+ * 
+ * @param num Número inteiro.
  */
-void printNum(uint32_t num);
+void printInt(int num);
+
+/**
+ * @brief Envia um número real com sinal em ascii por serial.
+ * 
+ * @note 2 casas decimais. 
+ * 
+ * @param num Número float.
+ */
+void printFloat(float num);
 
 /**
  * @brief Recebe um byte por serial.
