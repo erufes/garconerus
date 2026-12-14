@@ -5,6 +5,7 @@
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include <util/atomic.h>
+#include <stdlib.h>
 
 #define RX_RING_BUF_SIZE 64
 
@@ -15,6 +16,8 @@ static volatile uint8_t rx_tail = 0;
 static volatile uint8_t line_count = 0;
 
 void usart_init(uint32_t baud){
+    // Habilitando velocidade dupla
+    // UCSR0A |= (1 << U2X0);
     // Setando baudrate
     uint16_t ubrr = ((F_CPU / (16ul * baud)) - 1);    // Tab. 19.1.
     UBRR0H = (uint8_t) (ubrr >> 8);
@@ -40,19 +43,15 @@ void usart_printString(const char *str){
 }
 
 void usart_printInt(int num){
-    if(num < 0){
-        usart_printString("-");
-        num = -num;
-    }
-    char buf[12];
-    ultoa(num, buf, 10);
+    char buf[7];
+    itoa(num, buf, 10);
     usart_printString(buf);
 }
 
 void usart_printFloat(float num){
-    usart_printInt((int)num);
-    usart_printString(".");
-    usart_printInt((num - (int)num) * 100);
+    char buf[15];
+    dtostrf(num, 6, 2, buf);
+    usart_printString(buf);
 }
 
 uint8_t usart_getByte(void)

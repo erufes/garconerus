@@ -103,27 +103,27 @@ void reader_task(void) {
 /* --- Main --- */
 
 int main(void) {
-    usart_init(115200);
+    usart_init(38400);
     twi_init(100000UL);
 
-    usart_printString("\r\n--- Inicializando ---\r\n");
+    // usart_printString("\r\n--- Inicializando ---\r\n");
 
     if (gy80_init(ADXL345_RANGE_2G, L3G4200D_SCALE_250DPS) != GY80_OK) {
-        usart_printString("ERRO NA INICIALIZACAO\r\n");
+        // usart_printString("ERRO NA INICIALIZACAO\r\n");
         for(;;);
     }
 
-    usart_printString("Calibrando giroscopio (mantenha parado)...\r\n");
+    // usart_printString("Calibrando giroscopio (mantenha parado)...\r\n");
     if (gy80_calibrateGyro(128) != GY80_OK) {
-        usart_printString("ERRO NA CALIBRACAO\r\n");
+        // usart_printString("ERRO NA CALIBRACAO\r\n");
         for(;;);
     }
-    usart_printString("Calibracao completa.\r\n");
+    // usart_printString("Calibracao completa.\r\n");
 
-    usart_printString("Inicializando motores...\r\n");
+    // usart_printString("Inicializando motores...\r\n");
     motor_init();
 
-    usart_printString("Inicializando PID...\r\n");
+    // usart_printString("Inicializando PID...\r\n");
     pid_config_t pid_config = {
         .kp = 10.0f,
         .ki = 0.5f,
@@ -145,7 +145,7 @@ int main(void) {
     timer1_initSystemTick();
     sei();
 
-    usart_printString("Escalonador rodando.\r\n");
+    // usart_printString("Escalonador rodando.\r\n");
 
     for(;;) {
         Task_Dispatch();
