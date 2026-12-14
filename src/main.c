@@ -2,7 +2,6 @@
 #include <avr/interrupt.h>
 #include <util/delay.h>
 #include <util/atomic.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "usart.h"
