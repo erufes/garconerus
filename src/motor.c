@@ -7,10 +7,10 @@
 // Definições de pinos de direção (SUJEITO A MUDANÇAS)
 #define MOTOR_DIR_PORT   PORTD
 #define MOTOR_DIR_DDR    DDRD
-#define MOTOR1_IN1       PORTD4
-#define MOTOR1_IN2       PORTD5
-#define MOTOR2_IN3       PORTD6
-#define MOTOR2_IN4       PORTD7
+#define MOTOR1_IN1       PORTD2
+#define MOTOR1_IN2       PORTD4
+#define MOTOR2_IN3       PORTD5
+#define MOTOR2_IN4       PORTD6
 // PINO PWM ESQUERDO: D11 (PB3)
 // PINO PWM DIREITO: D3 (PD3)
 

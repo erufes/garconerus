@@ -13,6 +13,7 @@
 #include "timer1.h"
 #include "pid.h"
 #include "motor.h"
+#include "lcd.h"
 
 // Valores compartilhados com o ESP32
 static float pitch;
@@ -100,10 +101,21 @@ void reader_task(void) {
     }
 }
 
+/**
+ * @brief Task de exibição dos ganhos do controlador no display.
+ * 
+ * 2 Hz
+ */
+void display_task(void){
+    float kp, ki, kd;
+    pid_getParams(&kp, &ki, &kd);
+    lcd_displayPID(kp, ki, kd);
+}
+
 /* --- Main --- */
 
 int main(void) {
-    usart_init(38400);
+    usart_init(9600UL);
     twi_init(100000UL);
 
     // usart_printString("\r\n--- Inicializando ---\r\n");
@@ -135,11 +147,14 @@ int main(void) {
     };
     pid_init(&pid_config);
 
+    lcd_init();
+
     Task_Init();
 
     Task_Add(reader_task, 20, 0);           // 20 ms = 50 Hz
     Task_Add(control_task, 10, 0);          // 10 ms = 100 Hz
-    Task_Add(writer_task, 100, 5);       // 100 ms = 10 Hz (offset de 5ms para aguardar leitura)
+    Task_Add(writer_task, 100, 5);          // 100 ms = 10 Hz (offset de 5ms para aguardar leitura)
+    Task_Add(display_task, 500, 0);         // 500 ms = 2 Hz
 
     // Inicializa tick global e habilita interrupts
     timer1_initSystemTick();
