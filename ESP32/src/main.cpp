@@ -45,7 +45,6 @@ void reconnect() {
 
 void setup() {
   Serial.begin(115200);
-  // ATENÇÃO: Confirme se o usart_init() do ATmega usa 115200 ou 9600!
   Serial2.begin(38400, SERIAL_8N1, RXD2, TXD2);
 
   WiFi.begin(ssid, password);
