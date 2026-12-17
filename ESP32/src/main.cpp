@@ -45,11 +45,12 @@ void reconnect() {
 
 void setup() {
   Serial.begin(115200);
-  Serial2.begin(38400, SERIAL_8N1, RXD2, TXD2);
+  Serial2.begin(9600, SERIAL_8N1, RXD2, TXD2);
 
   WiFi.begin(ssid, password);
   while (WiFi.status() != WL_CONNECTED) delay(500);
 
+  
   client.setServer(mqtt_server, 1883);
   client.setCallback(callback);
 }

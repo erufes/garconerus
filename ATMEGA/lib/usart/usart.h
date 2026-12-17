@@ -10,6 +10,7 @@
 #define USART_H_
 
 #include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Inicialização do periférico USART com dados de 8 bits e 1 stop bit.
@@ -27,13 +28,26 @@ void usart_sendByte(uint8_t byte);
 
 /**
  * @brief Envia uma string null-terminated por serial.
+ * 
+ * @param str String enviada.
  */
-void printString(const char* str);
+void usart_printString(const char* str);
 
 /**
- * @brief Envia um número unsigned long por serial.
+ * @brief Envia um número inteiro com sinal em ascii por serial.
+ * 
+ * @param num Número inteiro.
  */
-void printNum(uint32_t num);
+void usart_printInt(int num);
+
+/**
+ * @brief Envia um número real com sinal em ascii por serial.
+ * 
+ * @note 2 casas decimais. 
+ * 
+ * @param num Número float.
+ */
+void usart_printFloat(float num);
 
 /**
  * @brief Recebe um byte por serial.
@@ -41,6 +55,15 @@ void printNum(uint32_t num);
  * @return Byte recebido.
  */
 uint8_t usart_getByte(void);
+
+/**
+ * @brief Obtém uma string de até 64 bytes do buffer serial.
+ * 
+ * @param dest Buffer para armazenar a string.
+ * @param max_len Comprimento máximo do buffer de destino.
+ * @return true se uma linha completa foi populada, false caso contrário.
+ */
+bool usart_getLine(char *dest, uint8_t max_len);
 
 /**
  * @brief Limpa o buffer serial.
