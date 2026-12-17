@@ -192,6 +192,6 @@ sudo systemctl restart mosquitto
 
 ## 👥 Autores
 
-* **Enrico Polez** — Controle PID, Drivers de Sensores/Atuadores e Firmware *Bare Metal* (ATmega328P)
-* **Felipe Soares (Felipe Bruno)** — Arquitetura IoT, Firmware ESP32 (MQTT/UART), Rede Portátil e Dashboard Node-RED
-* **Vitor Rodrigues (Vitor Tomé)** — Controle PID, Drivers de Sensores/Atuadores e Firmware *Bare Metal* (ATmega328P)
+* **Enrico Polez**
+* **Felipe Soares (Felipe Bruno)** 
+* **Vitor Rodrigues (Vitor Tomé)** 
