@@ -32,7 +32,7 @@ A arquitetura divide o processamento crítico de tempo real — aquisição de s
 
 ## ⚙️ Detalhamento do Firmware ATmega328P (Bare Metal)
 
-Todo o controle no ATmega328P foi implementado sem bibliotecas prontas do Arduino, utilizando acesso direto aos registradores AVR e proteção de seções críticas com `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)`.
+Todo o controle no ATmega328P foi implementado sem bibliotecas prontas do Arduino, utilizando acesso direto aos registradores AVR e proteção de seções críticas com `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)`. Interfaces e módulos de escopo do projeto são implementadas em `include/` e `src/`, enquanto drivers mais genéricos e reutilizáveis foram implementados nos seus respectivos diretórios em `lib/`.
 
 ### 1. Escalonador Time-Triggered (`timer1.c` e `main.c`)
 O **Timer1** é configurado em modo **CTC** com prescaler `8` e valor de comparação `OCR1A = (F_CPU / (8UL * 1000UL)) - 1`, gerando uma interrupção (`TIMER1_COMPA_vect`) a **1 kHz (1 ms)** que atualiza o escalonador (`Task_Update()`).
@@ -68,6 +68,25 @@ As tarefas periódicas escalonadas no `main.c` são:
 
 ### 6. Display LCD 16x2 (`lcd.c`)
 * Driver *bare metal* em modo **4 bits** (envio por *nibbles* com temporizações conforme o datasheet), exibindo em tempo real os ganhos `P`, `I` e `D` formatados com `dtostrf`.
+
+### 7. Drivers de Periféricos e Sensores (`lib/`)
+
+A camada de abstração de hardware em `lib/` encapsula a comunicação de baixo nível com os periféricos internos do microcontrolador ATmega328P e os circuitos integrados do módulo IMU GY-80.
+
+*   **Barramento I2C/TWI (`lib/twi/`):**
+    Implementa o driver mestre para o periférico de hardware TWI (*Two Wire Interface*) do ATmega328P. O módulo configura os registradores `TWSR` e `TWBR` para operar na frequência padrão de 100 kHz. Oferece suporte a operações com sinalizações de `START`, `REPEATED START` e `STOP`, escritas e leituras de registradores individuais, além de leituras sequenciais contínuas (`twi_readBurst`). Inclui a rotina de proteção `twi_recoverBus()`, que desabilita o periférico e comuta a linha de clock (`SCL`) por 9 ciclos para liberar o barramento caso um dispositivo escravo fique travado mantendo a linha `SDA` em nível lógico baixo.
+
+*   **Comunicação Serial (`lib/usart/`):**
+    Driver assíncrono para o periférico USART0 do ATmega328P. Configura os registradores `UBRR0H/L`, `UCSR0B` e `UCSR0C` para comunicação serial no formato de 8 bits de dados, 1 stop bit e sem paridade (8N1). A recepção de dados é realizada de forma assíncrona por interrupção através da `ISR(USART_RX_vect)`, alimentando um buffer circular em RAM com capacidade de 64 bytes. A extração não-bloqueante de comandos é feita pela função `usart_getLine()`, que copia linhas delimitadas por `\n` sob proteção de blocos atômicos. O driver fornece também funções utilitárias para conversão e envio de números inteiros com sinal e valores de ponto flutuante.
+
+*   **Acelerômetro ADXL345 (`lib/adxl345/`):**
+    Abstração do acelerômetro digital de 3 eixos no endereço I2C `0x53`. Durante a inicialização, a função `adxl345_init()` valida o identificador de dispositivo no registrador `DEVID` (`0xE5`), coloca o componente em modo de medição através do registrador `POWER_CTL` (0x2D) e ajusta a escala dinâmica e o formato de dados em resolução completa no registrador `DATA_FORMAT` (0x31). A leitura das acelerações brutas dos eixos é executada via leitura em *burst* de 6 bytes a partir do registrador `DATAX0` (0x32).
+
+*   **Giroscópio L3G4200D (`lib/l3g4200d/`):**
+    Abstração do giroscópio digital de 3 eixos no endereço I2C `0x69`. A inicialização em `l3g4200d_init()` confirma a presença do CI checando o registrador `WHO_AM_I` (`0xD3`), habilita a operação dos 3 eixos e a taxa de saída de dados (ODR) em `CTRL_REG1`, e ativa o modo *Block Data Update* (BDU) e a escala de medição em `CTRL_REG4`. As leituras contínuas dos registradores de saída (`OUT_X_L` a `OUT_Z_H`) utilizam o bit de auto-incremento de endereço (`0x80`) em cada transação I2C.
+
+*   **Módulo IMU GY-80 (`lib/gy80/`):**
+    Camada de integração que combina os drivers dos sensores ADXL345 e L3G4200D em uma única interface. Provê funções para inicialização unificada (`gy80_init`), teste de conectividade dos sensores no barramento (`gy80_ping`) e calibração de *offset* estático do giroscópio (`gy80_calibrateGyro`), que calcula a média de amostras em repouso para mitigar desvios de *bias*. A função `gy80_read()` obtém os pacotes brutos dos dois sensores e aplica a subtração do desvio calculado sobre as leituras do giroscópio antes de disponibilizar os dados para o filtro de inclinação.
 
 ---
 
@@ -193,5 +212,5 @@ sudo systemctl restart mosquitto
 ## 👥 Autores
 
 * **Enrico Polez**
-* **Felipe Soares (Felipe Bruno)** 
-* **Vitor Rodrigues (Vitor Tomé)** 
+* **Felipe Bruno** 
+* **Vitor Tomé** 
